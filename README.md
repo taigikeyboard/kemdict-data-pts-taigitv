@@ -1,29 +1,32 @@
-# 公視「台語新詞辭庫」複本
+# PTS Taigi TV "台語新詞辭庫" mirror
 
-來源：<https://www.taigitv.org.tw/taigi-words>
+Source: <https://www.taigitv.org.tw/taigi-words>
 
 > 本辭庫的文字內容以 CC-BY-4.0 授權開放予公眾利用
+> (The text of this word bank is open to the public under CC BY 4.0.)
 
-這個複本的目的一方面是做備份，另一方面是讓重複利用變得更容易。
+This mirror serves as a backup and makes the data easier to reuse.
 
-萬分感謝公視台語台對台語的貢獻，與慷慨的開放授權。
+Many thanks to PTS Taigi TV (公視台語台) for their work on Taiwanese and their generous open licence.
 
-## 流程
+Forked from [kemdict/kemdict-data-pts-taigitv](https://github.com/kemdict/kemdict-data-pts-taigitv); this fork adds each reading's audio.
 
-資料是從[網頁](https://www.taigitv.org.tw/taigi-words?page=1) scrape 而來的。
+## Process
 
-每個讀音的聲音檔網址記在 `voices`，順序與 `pn` 相同；網站沒有聲音檔的讀音記為 `null`。
+The data is scraped from the [word bank pages](https://www.taigitv.org.tw/taigi-words?page=1) (`make scrape`).
 
-聲音檔用 `make voices`（需要 ffmpeg）下載到 `data/voices/<詞 id>-<n>.<副檔名>`，`n` 是該讀音在 `pn` 中的序號（從 1 開始）。網站上的 wav 存成 FLAC（無損壓縮，約一半大小；`ffmpeg -i x.flac x.wav` 可還原樣本），其他格式原樣保存。網站連結已失效（404）的讀音沒有檔案。
+Each reading's audio URL is kept in `voices`, in the same order as `pn`; a reading the site has no audio for is `null`.
 
-## 利用
+`make voices` (needs ffmpeg) downloads the audio into `data/voices/<word id>-<n>.<ext>`, where `n` is the reading's position in `pn`, counted from 1. The site's wav files are stored as FLAC (lossless, about half the size; `ffmpeg -i x.flac x.wav` gives the samples back); other formats are kept as published. A reading whose link the site no longer serves (404) has no file; the script lists them.
 
-資料檔在 `./data/scrape-<時間>.json`，其中時間是我執行 scrape 完成的時間。
+## Usage
 
-資料格式是 (用 TypeScript 敘述的話):
+The data files are `./data/scrape-<time>.json`, where the time is when the scrape finished.
+
+Format, in TypeScript:
 
 ```typescript
-// 整個文件是 Word[]
+// the whole file is Word[]
 
 interface Word {
   id: number;
@@ -40,7 +43,7 @@ interface Tag {
 }
 ```
 
-用 Zod 敘述的話：
+In Zod:
 
 ```typescript
 const tag = z.object({
@@ -53,13 +56,13 @@ const word = z.object({
   pn: z.array(z.string()),
   voices: z.array(z.string().nullable()),
   zh: z.string(),
-  tags: z.array(tags),
+  tags: z.array(tag),
 });
-const 文件 = z.array(word);
+const file = z.array(word);
 ```
 
-## 授權條款
+## Licence
 
-Scrape 下來的資料在 `data/`，為公視台語台[以 CC-BY 4.0 授權](https://www.taigitv.org.tw/taigi-words?page=1#:~:text=CC%2DBY%2D4.0-,%E6%8E%88%E6%AC%8A,-%E9%96%8B%E6%94%BE%E4%BA%88%E5%85%AC%E7%9C%BE)的內容。JSON 版仍然為原授權的 CC-BY 4.0。`data/voices/` 的聲音檔同樣以公視台語台的 CC-BY 4.0 釋出（wav 轉存為 FLAC，聲音內容未改動）。
+The scraped data in `data/` is PTS Taigi TV's content, [licensed CC BY 4.0](https://www.taigitv.org.tw/taigi-words?page=1#:~:text=CC%2DBY%2D4.0-,%E6%8E%88%E6%AC%8A,-%E9%96%8B%E6%94%BE%E4%BA%88%E5%85%AC%E7%9C%BE); the JSON stays under that CC BY 4.0. The audio in `data/voices/` is likewise PTS Taigi TV's, under CC BY 4.0 (wav re-encoded losslessly as FLAC; the sound is unchanged).
 
-我的程式碼以 CC0 授權釋出，見 [LICENSE](./LICENSE)。
+The code is released under CC0; see [LICENSE](./LICENSE).
