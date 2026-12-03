@@ -23,7 +23,7 @@ async function fetchPage(page: number) {
   return await cached(`taigi-words-${page}`, () =>
     fetch(`https://www.taigitv.org.tw/taigi-words?page=${page}`, {
       headers: {
-        "User-Agent": "Kisaragi Hiu, Kemdict",
+        "User-Agent": "kemdict-data-pts-taigitv scraper",
       },
     }),
   );
@@ -60,10 +60,12 @@ async function scrapePage(page: number) {
     const title = titleElem.textContent;
 
     const pns: string[] = [];
-    const pnElems = notnull(inner.querySelectorAll("div p.eng span"));
-    // We're giving up the audio here
-    for (const pnElem of pnElems) {
-      pns.push(pnElem.textContent.trim());
+    const voices: (string | null)[] = [];
+    // one p.eng per reading: its Tâi-lô span and, when it has one, its audio player
+    for (const pnElem of notnull(inner.querySelectorAll("div p.eng"))) {
+      pns.push(notnull(pnElem.querySelector("span")).textContent.trim());
+      const player = pnElem.querySelector("a.taigi-words-voice-player");
+      voices.push(player?.getAttribute("data-content")?.trim() || null);
     }
 
     const zh = notnull(
@@ -83,6 +85,7 @@ async function scrapePage(page: number) {
       id: id,
       title: title,
       pn: pns,
+      voices: voices,
       zh: zh,
       tags: tags,
     });

@@ -12,7 +12,7 @@
 
 資料是從[網頁](https://www.taigitv.org.tw/taigi-words?page=1) scrape 而來的。
 
-讀音聲音檔目前沒有 scrape 下來。台羅應該就夠了。
+每個讀音的聲音檔網址記在 `voices`，順序與 `pn` 相同；網站沒有聲音檔的讀音記為 `null`。聲音檔本身沒有 scrape 下來。
 
 ## 利用
 
@@ -27,6 +27,7 @@ interface Word {
   id: number;
   title: string;
   pn: string[];
+  voices: (string | null)[];
   zh: string;
   tags: Tag[];
 }
@@ -48,6 +49,7 @@ const word = z.object({
   id: z.number(),
   title: z.string(),
   pn: z.array(z.string()),
+  voices: z.array(z.string().nullable()),
   zh: z.string(),
   tags: z.array(tags),
 });
